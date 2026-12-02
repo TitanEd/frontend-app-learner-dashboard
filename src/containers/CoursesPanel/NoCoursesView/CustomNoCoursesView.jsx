@@ -7,11 +7,17 @@ import { getConfig } from '@edx/frontend-platform';
 import customMessages from '../../../customMessages';
 
 const CustomNoCoursesView = (props) => {
-  const { formatMessage, messages, buttonHref } = props;
+  const {
+    formatMessage, messages, buttonHref, skipApi = false,
+  } = props;
   const [apiData, setApiData] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!skipApi);
 
   useEffect(() => {
+    if (skipApi) {
+      setLoading(false);
+      return undefined;
+    }
     const fetchEmptyDashboardData = async () => {
       try {
         setLoading(true);
@@ -32,7 +38,8 @@ const CustomNoCoursesView = (props) => {
     };
 
     fetchEmptyDashboardData();
-  }, []);
+    return undefined;
+  }, [skipApi]);
 
   if (loading) {
     return (
@@ -45,14 +52,16 @@ const CustomNoCoursesView = (props) => {
     );
   }
 
-  const heading = apiData?.heading || formatMessage(messages.lookingForChallengePrompt);
-  const subheading = apiData?.subheading || formatMessage(messages.exploreCoursesPrompt);
+  const heading = (!skipApi && apiData?.heading) || formatMessage(messages.lookingForChallengePrompt);
+  const subheading = (!skipApi && apiData?.subheading) || formatMessage(messages.exploreCoursesPrompt);
 
   const defaultButtonText = formatMessage(messages.exploreCoursesButton);
-  const buttonText = apiData === null ? defaultButtonText : (apiData?.button_text || null);
-  const buttonUrl = apiData?.button_url || buttonHref;
+  const buttonText = skipApi || apiData === null
+    ? defaultButtonText
+    : (apiData?.button_text || null);
+  const buttonUrl = (!skipApi && apiData?.button_url) || buttonHref;
 
-  const showButton = apiData === null || (buttonText && buttonText.trim() !== '');
+  const showButton = skipApi || apiData === null || (buttonText && buttonText.trim() !== '');
 
   return (
     <div className="text-center">
