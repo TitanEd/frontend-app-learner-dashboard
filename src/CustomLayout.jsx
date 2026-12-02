@@ -3,7 +3,7 @@ import React, { useContext, useEffect, useState } from 'react';
 
 import { Spinner } from '@openedx/paragon';
 import {
-  Assignment, Calendar, EmojiEvents, Home, LmsBook, VideoCall,
+  Assignment, Calendar, EmojiEvents, Home, LmsBook, School, VideoCall,
 } from '@openedx/paragon/icons';
 import {
   Navigate, Outlet, Route, Routes, useLocation, useNavigate,
@@ -23,11 +23,13 @@ import AchievementsPage from './achievements/AchievementsPage';
 import AssessmentsPage from './assessments/AssessmentsPage';
 import CalendarPage from './calendar/CalendarPage';
 import MeetingsPage from './meetings/MeetingsPage';
+import MyProgramsPage from './programs/MyProgramsPage';
 import messages from './customMessages';
 import customGetUserMenuItems from './utils/customGetUserMenuItems';
 import registerFontAwesomeIcons from './utils/RegisterFontAwesome';
 import HeaderExtras, { headerUser } from './customHeaderExtras';
 import { useSiteFeatures, withSiteFeatures } from './useSiteFeatures';
+import { useProgramTerminology } from './useProgramTerminology';
 
 // Custom UI styles load after the stock Verawood styles (as in the previous
 // version), so on equal specificity the custom rules win.
@@ -78,6 +80,7 @@ const CustomLayoutShell = () => {
   // Sidebar items are pages of this MFE (see CustomLayout routes below).
   // Entries with a `feature` are sold features a site may not have (useSiteFeatures.js).
   const siteFeatures = useSiteFeatures();
+  const programTerms = useProgramTerminology();
   const sidebarItems = withSiteFeatures([
     {
       label: intl.formatMessage(messages.sidebarDashboardTitle),
@@ -88,6 +91,12 @@ const CustomLayoutShell = () => {
       label: intl.formatMessage(messages.sidebarMyCoursesTitle),
       path: '/my-courses',
       icon: <LmsBook />,
+    },
+    {
+      label: programTerms.my || intl.formatMessage(messages.sidebarMyProgramsTitle),
+      path: '/my-programs',
+      feature: 'program_management',
+      icon: <School />,
     },
     {
       label: intl.formatMessage(messages.sidebarMyAssessmentsTitle),
@@ -179,6 +188,10 @@ const CustomLayoutShell = () => {
   };
 
   const handleNavigate = (path) => {
+    if (typeof path === 'string' && /^https?:\/\//i.test(path)) {
+      window.location.assign(path);
+      return;
+    }
     navigate(path);
   };
 
@@ -237,6 +250,7 @@ const CustomLayout = () => (
     <Route element={<CustomLayoutShell />}>
       <Route path="/" element={<PageWrap><CustomHomeDashboard /></PageWrap>} />
       <Route path="/my-courses" element={<PageWrap><CustomApp /></PageWrap>} />
+      <Route path="/my-programs" element={<PageWrap><MyProgramsPage /></PageWrap>} />
       <Route path="/assessments" element={<PageWrap><AssessmentsPage /></PageWrap>} />
       <Route path="/meetings" element={<PageWrap><MeetingsPage /></PageWrap>} />
       <Route path="/calendar" element={<PageWrap><CalendarPage audience="learner" /></PageWrap>} />
