@@ -1,125 +1,101 @@
 /*
- * My Programs — same shell and card grid as My Courses (learner dashboard).
+ * My Programs — same card UI as My Courses (CustomMyCourseWidget + cardContainer).
  * Data: GET {LMS}/titaned/api/v1/programs/mine/
- * Primary CTA opens /programs/<slug>/progress/ on the LMS.
+ * Primary CTA opens in-MFE progress at /my-programs/<slug>.
  */
 import React, { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet';
+import { Link } from 'react-router-dom';
 import { getConfig } from '@edx/frontend-platform';
 import { getAuthenticatedHttpClient } from '@edx/frontend-platform/auth';
 import { useIntl } from '@edx/frontend-platform/i18n';
-import {
-  Button, Card, Spinner,
-} from '@openedx/paragon';
+import { Card, Spinner } from '@openedx/paragon';
 
 import CustomNoCoursesView from 'containers/CoursesPanel/NoCoursesView/CustomNoCoursesView';
+import ActionButton from 'containers/CourseCard/components/CourseCardActions/ActionButton';
+import CustomDashboardLayoutWidget from 'plugins/CustomDashboardLayoutWidget/CustomDashboardLayoutWidget';
 import messages from './messages';
-import './style.scss';
 
 const FALLBACK_IMAGE = 'https://www.generationsforpeace.org/wp-content/uploads/2018/03/empty.jpg';
 
-/** API returns LMS-relative paths; always resolve them against the LMS origin. */
-const toLmsUrl = (pathOrUrl, lmsBase, fallbackPath) => {
+const toLmsUrl = (pathOrUrl, lmsBase, fallbackPath = '') => {
   const value = (pathOrUrl || fallbackPath || '').trim();
-  if (!value) {
-    return lmsBase;
-  }
-  if (/^https?:\/\//i.test(value)) {
-    return value;
-  }
+  if (!value) { return ''; }
+  if (/^https?:\/\//i.test(value)) { return value; }
   const path = value.startsWith('/') ? value : `/${value}`;
   return `${lmsBase}${path}`;
 };
 
-const programUrls = (program, lmsBase, certificateUuid) => {
-  const slug = program?.slug || '';
-  const about = toLmsUrl(
-    program?.about_url,
-    lmsBase,
-    slug ? `/programs/${slug}/` : '/',
-  );
-  const progress = toLmsUrl(
-    program?.progress_url,
-    lmsBase,
-    slug ? `/programs/${slug}/progress/` : about.replace(lmsBase, '') || '/',
-  );
-  const certificate = certificateUuid
-    ? `${lmsBase}/programs/certificates/${certificateUuid}/`
-    : null;
-  return { about, progress, certificate };
-};
-
-const statusLabel = (status, formatMessage) => {
-  if (status === 'completed') {
-    return formatMessage(messages.statusCompleted);
-  }
-  return formatMessage(messages.statusActive);
-};
-
-const typeLabel = (enrollmentType, formatMessage) => {
-  if (enrollmentType === 'paid') {
-    return formatMessage(messages.typePaid);
-  }
-  if (enrollmentType === 'invitation') {
-    return formatMessage(messages.typeInvite);
-  }
-  return formatMessage(messages.typeFree);
-};
-
-const ProgramCard = ({ row, formatMessage, lmsBase }) => {
+const ProgramCard = ({ row, formatMessage, formatDate, lmsBase }) => {
   const program = row.program || {};
-  const { progress, certificate } = programUrls(program, lmsBase, row.certificate_uuid);
+  const slug = program.slug || '';
+  const progressPath = slug ? `/my-programs/${slug}` : '/my-programs';
   const percent = row.progress_percent ?? program.progress_percent ?? 0;
-  const image = toLmsUrl(program.image_url || program.image, lmsBase, '') || FALLBACK_IMAGE;
+  const image = toLmsUrl(program.image_url || program.image, lmsBase) || FALLBACK_IMAGE;
   const courseCount = program.course_count ?? (program.courses || []).length;
-  const enrollmentType = program.enrollment_type || row.source || 'free';
   const started = Number(percent) > 0 || row.status === 'completed';
-  const ctaLabel = certificate
-    ? formatMessage(messages.viewCertificate)
-    : (started
-      ? formatMessage(messages.continueProgram)
-      : formatMessage(messages.viewProgress));
-  const ctaHref = certificate || progress;
+  const hasCertificate = Boolean(row.certificate_uuid);
+  const certUrl = hasCertificate
+    ? `${lmsBase}/programs/certificates/${row.certificate_uuid}/`
+    : null;
+
+  // Same date style as My Courses cards (short month).
+  const formatRunDate = (value) => (
+    value && !Number.isNaN(new Date(value).getTime())
+      ? formatDate(new Date(value), { year: 'numeric', month: 'short', day: 'numeric' })
+      : null
+  );
+  const startDate = formatRunDate(program.start);
+  const enrollStartDate = formatRunDate(program.enrollment_start);
+  const programDates = [
+    startDate && {
+      key: 'start',
+      text: formatMessage(messages.startsOn, { date: startDate }),
+    },
+    enrollStartDate && {
+      key: 'enroll',
+      text: formatMessage(messages.enrollmentOpens, { date: enrollStartDate }),
+    },
+  ].filter(Boolean);
 
   return (
-    <Card className="cardContainer program-card">
-      <a href={progress} className="program-card__media" tabIndex={-1} aria-hidden="true">
-        <Card.ImageCap
-          src={image}
-          srcAlt={formatMessage(messages.coverAlt)}
-          className="cardContainer-image"
-        />
-      </a>
+    <Card className="cardContainer">
+      <Card.ImageCap
+        src={image}
+        srcAlt={formatMessage(messages.coverAlt)}
+        className="cardContainer-image"
+      />
       <Card.Section className="text-center card-content-section">
         <div className="title-container">
-          <div className="program-card__badges">
-            <span className={`program-card__badge program-card__badge--${enrollmentType}`}>
-              {typeLabel(enrollmentType, formatMessage)}
-            </span>
-            <span className={`program-card__badge program-card__badge--status-${row.status || 'active'}`}>
-              {statusLabel(row.status, formatMessage)}
-            </span>
-          </div>
-          <h6 className="card-title fw-bold" title={program.name}>
-            <a href={progress} className="program-card__title-link">{program.name}</a>
-          </h6>
+          {/* Plain title like My Courses (CTA below navigates). */}
+          <h6 className="card-title fw-bold" title={program.name}>{program.name}</h6>
           <section className="title-subsection">
             <div className="title-messages">
-              <p className="course-card-dates text-muted small m-0">
-                <span className="course-card-dates__item">
-                  {formatMessage(messages.progressLabel, { percent })}
-                </span>
-                <span className="course-card-dates__item">
-                  {formatMessage(messages.coursesCount, { count: courseCount })}
-                </span>
+              <p className="text-muted small m-0">
+                {formatMessage(messages.coursesCount, { count: courseCount })}
               </p>
             </div>
+            {/* Spacer keeps the same 80/20 title row as My Courses (menu column). */}
+            <div className="title-icon" aria-hidden="true" />
           </section>
+          {programDates.length > 0 && (
+            <p className="course-card-dates text-muted small m-0">
+              {programDates.map(({ key, text }) => (
+                <span key={key} className="course-card-dates__item">{text}</span>
+              ))}
+            </p>
+          )}
         </div>
         <div className="cardContainer-buttons">
-          <Button as="a" href={ctaHref} variant="primary" className="program-card__cta">
-            {ctaLabel}
-          </Button>
+          {hasCertificate ? (
+            <ActionButton as="a" href={certUrl}>
+              {formatMessage(messages.viewCertificate)}
+            </ActionButton>
+          ) : (
+            <ActionButton as={Link} to={progressPath}>
+              {formatMessage(started ? messages.continueProgram : messages.viewProgress)}
+            </ActionButton>
+          )}
         </div>
       </Card.Section>
     </Card>
@@ -127,7 +103,7 @@ const ProgramCard = ({ row, formatMessage, lmsBase }) => {
 };
 
 const MyProgramsPage = () => {
-  const { formatMessage } = useIntl();
+  const { formatMessage, formatDate } = useIntl();
   const lmsBase = (getConfig().LMS_BASE_URL || '').replace(/\/$/, '');
   const [rows, setRows] = useState(null);
   const [failed, setFailed] = useState(false);
@@ -155,12 +131,12 @@ const MyProgramsPage = () => {
         setRows([]);
       });
     return () => { alive = false; };
-  }, [lmsBase, formatMessage]);
+  }, [lmsBase]);
 
   let content;
   if (rows === null) {
     content = (
-      <div className="program-loading" role="status">
+      <div className="d-flex justify-content-center align-items-center" style={{ minHeight: '200px' }}>
         <Spinner animation="border" variant="primary" screenReaderText={formatMessage(messages.loading)} />
       </div>
     );
@@ -172,12 +148,11 @@ const MyProgramsPage = () => {
           ...messages,
           lookingForChallengePrompt: messages.loadFailed,
         }}
-        buttonHref={`${lmsBase}/programs/`}
+        buttonHref={`${lmsBase}/courses?kind=programs`}
         skipApi
       />
     );
   } else if (!rows.length) {
-    // Same empty UI component as My Courses.
     content = (
       <CustomNoCoursesView
         formatMessage={formatMessage}
@@ -186,7 +161,7 @@ const MyProgramsPage = () => {
           exploreCoursesPrompt: { ...messages.exploreCoursesPrompt, defaultMessage: explorePrompt },
           exploreCoursesButton: { ...messages.exploreCoursesButton, defaultMessage: exploreLabel },
         }}
-        buttonHref={`${lmsBase}/programs/`}
+        buttonHref={`${lmsBase}/courses?kind=programs`}
         skipApi
       />
     );
@@ -199,6 +174,7 @@ const MyProgramsPage = () => {
               key={row.enrollment_id || row.program?.id}
               row={row}
               formatMessage={formatMessage}
+              formatDate={formatDate}
               lmsBase={lmsBase}
             />
           ))}
@@ -212,11 +188,18 @@ const MyProgramsPage = () => {
       <Helmet>
         <title>{pageTitle}</title>
       </Helmet>
-      <div className="course-list-container my-programs-page">
-        <div className="course-list-heading-container">
-          <h2 className="course-list-title">{pageTitle}</h2>
+      {/* Same shell as My Courses (CustomDashboard). */}
+      <div id="dashboard-container" className="d-flex flex-column px-2 pb-2 pt-0">
+        <div id="dashboard-content">
+          <CustomDashboardLayoutWidget>
+            <div className="course-list-container">
+              <div className="course-list-heading-container">
+                <h2 className="course-list-title">{pageTitle}</h2>
+              </div>
+              {content}
+            </div>
+          </CustomDashboardLayoutWidget>
         </div>
-        {content}
       </div>
     </>
   );
