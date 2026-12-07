@@ -100,7 +100,7 @@ const CustomMyCourseWidget = ({ cardId }) => {
   };
 
   return (
-    <Card style={{ width: "19rem" }} className="cardContainer">
+    <Card className="cardContainer">
       <Card.ImageCap
         src={displayBannerSrc === null ? fallbackImage : displayBannerSrc}
         srcAlt={formatMessage(messages.courseCoverAlt)}

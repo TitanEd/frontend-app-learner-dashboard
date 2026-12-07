@@ -5,13 +5,8 @@ import 'regenerator-runtime/runtime';
 import React, { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
-  Route, Navigate, Routes,
-} from 'react-router-dom';
-
-import {
   AppProvider,
   ErrorPage,
-  PageWrap,
 } from '@edx/frontend-platform/react';
 import {
   APP_READY,
@@ -22,13 +17,14 @@ import {
 } from '@edx/frontend-platform';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { PluginSlot } from '@openedx/frontend-plugin-framework';
 import ContextProviders from 'data/context';
 import { configuration } from './config';
 
 import messages from './i18n';
 
-import App from './App';
+// Custom TitanEd shell (sidebar + My Courses / My Programs / …). Mounted
+// directly so /my-programs is never swallowed by a stock catch-all route.
+import CustomLayout from './CustomLayout';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -46,12 +42,7 @@ subscribe(APP_READY, () => {
       <AppProvider>
         <ContextProviders>
           <QueryClientProvider client={queryClient}>
-            <PluginSlot id="app_layout_plugin_slot">
-              <Routes>
-                <Route path="/" element={<PageWrap><App /></PageWrap>} />
-                <Route path="*" element={<Navigate to="/" replace />} />
-              </Routes>
-            </PluginSlot>
+            <CustomLayout />
           </QueryClientProvider>
         </ContextProviders>
       </AppProvider>

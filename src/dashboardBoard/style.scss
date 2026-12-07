@@ -278,6 +278,10 @@
     border-radius: 12px;
     object-fit: cover;
     background: var(--tb-soft);
+
+    &--empty {
+      display: block;
+    }
   }
 
   &__text {
@@ -289,6 +293,17 @@
 
   &__title {
     font-size: 1.2rem;
+  }
+
+  &__desc {
+    margin: 0;
+    color: var(--tb-muted);
+    font-size: .95rem;
+    line-height: 1.45;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
   }
 }
 
@@ -979,6 +994,111 @@
 
   .tb-heat__legend {
     margin-inline-start: 0;
+  }
+}
+
+// ---- program progress: main + optional info panel ----
+
+.tb-prog-layout {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.tb-prog-layout--split {
+  // 60/40: courses need room; instructors stay readable without looking squeezed.
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  align-items: start;
+}
+
+.tb-prog-layout__main .tb-widgets {
+  margin: 0;
+}
+
+.tb-prog-layout__info {
+  background: var(--tb-surface);
+  border: 1px solid var(--tb-line);
+  border-radius: var(--tb-radius);
+  padding: 1.1rem 1.15rem 1.2rem;
+}
+
+.tb-prog-instructors__title {
+  margin: 0 0 .85rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--tb-text);
+}
+
+.tb-prog-instructors {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 1.1rem;
+}
+
+.tb-prog-instructors__item {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: .85rem;
+  align-items: start;
+}
+
+.tb-prog-instructors__photo {
+  inline-size: 72px;
+  block-size: 72px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--tb-soft);
+
+  &--empty {
+    display: block;
+  }
+}
+
+.tb-prog-instructors__copy {
+  display: grid;
+  gap: .2rem;
+  min-inline-size: 0;
+  padding-block-start: .15rem;
+
+  strong {
+    color: var(--tb-text);
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .tb-muted {
+    font-size: .9rem;
+    line-height: 1.45;
+  }
+}
+
+.tb-prog-courses {
+  gap: 1.25rem;
+}
+
+.tb-prog-courses .tb-continue__title a {
+  color: inherit;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.tb-prog-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem 1rem;
+}
+
+@media (max-width: 991.98px) {
+  .tb-prog-layout--split {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

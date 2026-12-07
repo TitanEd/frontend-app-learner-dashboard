@@ -92,6 +92,21 @@ const messages = defineMessages({
     defaultMessage: 'Completed',
     description: 'Enrollment status label when program is finished',
   },
+  startsOn: {
+    id: 'learnerDashboard.myPrograms.startsOn',
+    defaultMessage: 'Starts {date}',
+    description: 'Program start date on a card — same pattern as course cards',
+  },
+  endsOn: {
+    id: 'learnerDashboard.myPrograms.endsOn',
+    defaultMessage: 'Ends {date}',
+    description: 'Program end date on a card — same pattern as course cards',
+  },
+  enrollmentOpens: {
+    id: 'learnerDashboard.myPrograms.enrollmentOpens',
+    defaultMessage: 'Enrollment opens {date}',
+    description: 'Program enrollment start date on a My Programs card',
+  },
 });
 
 export default messages;
