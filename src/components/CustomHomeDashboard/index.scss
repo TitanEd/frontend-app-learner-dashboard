@@ -29,16 +29,16 @@
   flex: 1;
   // Same tokens as brand tels-content-width (overrides/_layout.scss):
   // --pgn-size-container-max-width-xl + half --pgn-spacing-grid-gutter-width.
-  max-width: var(--pgn-size-container-max-width-xl) !important;
+  max-width: var(--pgn-size-container-max-width-xl);
   width: 100%;
   min-width: 0;
-  margin-left: auto !important;
-  margin-right: auto !important;
+  margin-left: auto;
+  margin-right: auto;
   // Page top inset: 1rem — same as Account + Profile custom pages.
   padding-top: 1rem;
   padding-bottom: var(--pgn-spacing-spacer-3, 1rem);
-  padding-left: calc(var(--pgn-spacing-grid-gutter-width) * 0.5) !important;
-  padding-right: calc(var(--pgn-spacing-grid-gutter-width) * 0.5) !important;
+  padding-left: calc(var(--pgn-spacing-grid-gutter-width) * 0.5);
+  padding-right: calc(var(--pgn-spacing-grid-gutter-width) * 0.5);
   box-sizing: border-box;
   overflow: auto;
   background-color: var(--bg-body, var(--pgn-color-primary-light));

@@ -281,10 +281,13 @@ const DashboardBoard = ({ audience }) => {
           </>
         ) : (
           <>
-            <p className="tb-bar-top__hint" role="status">
-              {notice && notice.tone === 'success' && notice.text}
-              {!notice && hiddenCount > 0 && intl.formatMessage(messages.hiddenCount, { count: hiddenCount })}
-            </p>
+            {((notice && notice.tone === 'success' && notice.text)
+              || (!notice && hiddenCount > 0)) && (
+              <p className="tb-bar-top__hint" role="status">
+                {notice && notice.tone === 'success' && notice.text}
+                {!notice && hiddenCount > 0 && intl.formatMessage(messages.hiddenCount, { count: hiddenCount })}
+              </p>
+            )}
             {total > 0 && board.can_customize !== false && (
               <div className="tb-bar-top__actions">
                 <Button variant="outline-primary" iconBefore={Tune} onClick={startCustomizing}>

@@ -29,20 +29,13 @@ const CustomCourseFilterControls = ({
     },
   };
   return (
-    <div
-      id="course-filter-controls"
-      style={{
-        display: 'flex',
-        gap: '10px',
-        alignItems: 'center',
-      }}
-    >
+    <div id="course-filter-controls">
       {/* Masquerade Bar */}
       <CustomMasqueradeBarContainer />
       {/* Course Status and Sort Row */}
       <div className="filter-buttons-row">
         {/* Course Status Dropdown */}
-        <Dropdown style={{ display: 'inline-block' }}>
+        <Dropdown className="course-filter-dropdown">
           <Dropdown.Toggle
             id="dropdown-course-status"
             variant="outline-primary"
@@ -56,10 +49,7 @@ const CustomCourseFilterControls = ({
           {/* align="right" opens the menu leftwards, so it stays clear of the docked AI assistant panel */}
           <Dropdown.Menu
             align="right"
-            style={{
-              minWidth: '320px',
-              padding: '10px',
-            }}
+            className="course-filter-menu course-filter-menu--status"
             onClick={(e) => e.stopPropagation()}
           >
             <FilterForm
@@ -72,7 +62,7 @@ const CustomCourseFilterControls = ({
         </Dropdown>
 
         {/* Sort Dropdown */}
-        <Dropdown style={{ display: 'inline-block' }}>
+        <Dropdown className="course-filter-dropdown">
           <Dropdown.Toggle
             id="dropdown-sort"
             variant="outline-primary"
@@ -84,10 +74,7 @@ const CustomCourseFilterControls = ({
 
           <Dropdown.Menu
             align="right"
-            style={{
-              minWidth: '260px',
-              padding: '10px',
-            }}
+            className="course-filter-menu course-filter-menu--sort"
             onClick={(e) => e.stopPropagation()}
           >
             <SortForm

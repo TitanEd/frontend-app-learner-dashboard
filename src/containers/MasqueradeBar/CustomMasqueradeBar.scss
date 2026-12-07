@@ -44,8 +44,9 @@
   }
 
   &__input-group {
+    // QA-16: !important needed here (checked in the browser: without it a Paragon/library rule wins).
     margin: 0 !important;
-    padding: 0 !important;
+    padding: 0;
     width: 100%;
     height: 100%;
     display: flex;
@@ -53,23 +54,23 @@
     
     // Target Paragon's form control decorator group to ensure proper alignment
     .pgn__form-control-decorator-group {
-      margin: 0 !important;
-      padding: 0 !important;
+      margin: 0;
+      padding: 0;
       display: flex;
       align-items: center;
       width: 100%;
       height: 100%;
-      border: none !important;
+      border: none;
     }
     
     .pgn__form-control-decorator-group-sm {
-      margin: 0 !important;
-      padding: 0 !important;
+      margin: 0;
+      padding: 0;
       display: flex;
       align-items: center;
       width: 100%;
       height: 100%;
-      border: none !important;
+      border: none;
     }
     
     // Ensure the actual input field aligns properly
@@ -81,17 +82,17 @@
   }
 
   &__input {
-    height: 33px !important;
+    height: 33px;
     min-height: 33px;
     max-height: 33px;
-    padding: 0.5rem 1rem !important;
+    padding: 0.5rem 1rem;
     border-radius: 8px;
     font-size: 1rem;
     border: 1px solid var(--border-color, var(--pgn-color-light-400));
     transition: all 0.2s ease-in-out;
-    margin: 0 !important;
-    padding-left: 1rem !important;
-    padding-right: 1rem !important;
+    margin: 0;
+    padding-left: 1rem;
+    padding-right: 1rem;
     line-height: 1.5;
     box-sizing: border-box;
     width: 100%;

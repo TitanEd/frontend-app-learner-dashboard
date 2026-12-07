@@ -3,17 +3,29 @@
 
 .ta-page {
   --ta-brand: var(--pgn-color-primary-base, #2b2399);
+  --ta-brand-text: var(--pgn-color-primary-900);
   --ta-surface: var(--pgn-color-bg-base, #fff);
   --ta-soft: color-mix(in srgb, var(--ta-brand) 10%, var(--ta-surface));
   --ta-line: var(--pgn-color-light-400, #e3e8f0);
   --ta-text: var(--pgn-color-text-base, #1f2937);
   --ta-muted: var(--pgn-color-text-muted, var(--pgn-color-gray-500, #64748b));
-  --ta-gold: #f5b82e;
+  --ta-gold: var(--pgn-color-warning-500);
   --ta-good: var(--pgn-color-success-base, #15803d);
+  --ta-on-brand: var(--pgn-color-white);
+  --ta-on-medal: var(--pgn-color-black);
 
   min-block-size: 100%;
   background: var(--bg-body, transparent);
   color: var(--ta-text);
+}
+
+[data-paragon-theme-variant="dark"] .ta-page,
+[data-theme="dark"] .ta-page {
+  --ta-brand-text: var(--pgn-color-primary-300);
+  --ta-good: var(--pgn-color-success-300);
+  // dark theme swaps the black/white tokens; this keeps text light on the brand colour
+  --ta-on-brand: var(--pgn-color-black);
+  --ta-on-medal: var(--pgn-color-white);
 }
 
 .ta-container {
@@ -41,7 +53,7 @@
   padding: 0 .55rem;
   border-radius: 999px;
   background: var(--ta-brand);
-  color: #fff;
+  color: var(--ta-on-brand);
   font-weight: 600;
 }
 
@@ -58,7 +70,7 @@
   background:
     radial-gradient(70% 140% at 100% 0%, color-mix(in srgb, var(--ta-gold) 38%, transparent), transparent 62%),
     linear-gradient(120deg, color-mix(in srgb, var(--ta-brand) 62%, #05060f), var(--ta-brand));
-  color: #fff;
+  color: var(--ta-on-brand);
   overflow: hidden;
 
   [dir="rtl"] & {
@@ -70,7 +82,7 @@
   h1 {
     margin: 0 0 .35rem;
     font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.1rem);
-    color: #fff;
+    color: var(--ta-on-brand);
   }
 
   p {
@@ -80,7 +92,7 @@
 
   .ta-ring__track { stroke: rgba(255, 255, 255, .22); }
   .ta-ring__value { stroke: var(--ta-gold); }
-  .ta-ring__inside { color: #fff; }
+  .ta-ring__inside { color: var(--ta-on-brand); }
 }
 
 .ta-hero__bar {
@@ -194,11 +206,11 @@
   .is-now &__dot {
     background: var(--ta-gold);
     border-color: var(--ta-gold);
-    color: #2b1d00;
+    color: var(--ta-on-medal);
   }
 
   .is-now {
-    color: #fff;
+    color: var(--ta-on-brand);
     font-weight: 700;
   }
 
@@ -329,7 +341,7 @@
   padding: .05rem .6rem;
   border-radius: 999px;
   background: var(--ta-soft);
-  color: var(--ta-brand);
+  color: var(--ta-brand-text);
   font-size: 1rem;
 }
 
@@ -470,9 +482,9 @@
     background: var(--ta-soft);
     font-weight: 700;
 
-    &--1 { background: #f5c542; color: #3b2f00; }
-    &--2 { background: #c9d1dc; color: #1f2937; }
-    &--3 { background: #e0a878; color: #3b1f00; }
+    &--1 { background: var(--pgn-color-warning-500); color: var(--ta-on-medal); }
+    &--2 { background: var(--pgn-color-light-500); color: var(--pgn-color-gray-900); }
+    &--3 { background: var(--pgn-color-primary-300); color: var(--ta-on-medal); }
   }
 
   &__name {
@@ -499,7 +511,7 @@
     background: var(--ta-soft);
 
     strong {
-      color: var(--ta-brand);
+      color: var(--ta-brand-text);
       white-space: nowrap;
     }
   }
@@ -537,11 +549,11 @@
 
   .ta-hero__figures dd { font-size: 1.25rem; }
 
+  // Level name already shown in the hero — hide step labels on phones so
+  // "Explorer" is not truncated to "E..." under the current circle (R5).
   .ta-path {
     &__name,
     small { display: none; }
-
-    .is-now &__name { display: block; }
   }
 
   .ta-badges {
@@ -550,6 +562,22 @@
 
   .ta-next__body .btn { inline-size: 100%; }
   .ta-next__item .btn { inline-size: 100%; }
+
+  // Ways rows: label left, points at the right end (same pattern as meetings status).
+  .ta-ways li {
+    justify-content: flex-start;
+    gap: .5rem;
+    text-align: start;
+
+    strong {
+      margin-inline-start: auto;
+    }
+  }
+
+  // Rank rows keep place | name | points on one left-aligned line.
+  .ta-ranks li {
+    text-align: start;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

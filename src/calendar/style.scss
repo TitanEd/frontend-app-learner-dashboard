@@ -45,6 +45,8 @@
 
 .tcal-container {
   display: grid;
+  // one column that can shrink below the children's min-content
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   padding-block: 1rem 2.5rem;
 }
@@ -106,6 +108,7 @@
   gap: .75rem 1rem;
   align-items: center;
   justify-content: space-between;
+  min-width: 0;
 }
 
 .tcal-nav {
@@ -145,12 +148,15 @@
 
 .tcal-views {
   display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
   padding: 3px;
   border: 1px solid var(--tcal-line);
   border-radius: 999px;
   background: var(--tcal-surface);
 
   button {
+    min-width: 0;
     padding: .35rem .9rem;
     border: 0;
     border-radius: 999px;
@@ -181,6 +187,32 @@
 @media (width <= 599.98px) {
   .tcal-tools,
   .tcal-search { inline-size: 100%; }
+
+  // Period heading shares the Today / search left edge (no .5rem inset when wrapped).
+  .tcal-period {
+    flex: 1 1 100%;
+    margin-inline-start: 0;
+  }
+
+  // Filters button and view switch match full-width search (R7).
+  .tcal-panel-toggle {
+    inline-size: 100%;
+    justify-content: center;
+  }
+
+  .tcal-views {
+    display: flex;
+    flex-wrap: nowrap;
+    inline-size: 100%;
+    max-width: 100%;
+
+    button {
+      flex: 1 1 0;
+      min-width: 0;
+      padding-inline: .35rem;
+      text-align: center;
+    }
+  }
 }
 
 // ---- layout ----
@@ -996,4 +1028,18 @@
   margin: 0;
   color: var(--pgn-color-success-base, #178253);
   font-weight: 600;
+}
+
+// very narrow screens: the 7-column month must fit in ~280px
+@media (width <= 360px) {
+  .tcal-cell {
+    padding: .15rem;
+  }
+
+  .tcal-cell__day {
+    min-inline-size: 1.5rem;
+    block-size: 1.5rem;
+    padding: 0 .15rem;
+    font-size: var(--pgn-typography-font-size-xs, .75rem);
+  }
 }

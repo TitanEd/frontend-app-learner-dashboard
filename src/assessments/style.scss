@@ -4,15 +4,18 @@
 
 .tas-page {
   --tas-brand: var(--pgn-color-primary-base, #2b2399);
+  --tas-brand-text: var(--pgn-color-primary-900);
   --tas-surface: var(--pgn-color-bg-base, #fff);
   --tas-soft: color-mix(in srgb, var(--tas-brand) 9%, var(--tas-surface));
   --tas-line: var(--pgn-color-light-400, #e3e8f0);
   --tas-text: var(--pgn-color-text-base, #1f2937);
   --tas-muted: var(--pgn-color-text-muted, var(--pgn-color-gray-500, #64748b));
   --tas-danger: var(--pgn-color-danger-base, #c32d3a);
-  --tas-warning: #b45f06;
+  --tas-warning: color-mix(in srgb, var(--pgn-color-warning-900) 55%, var(--pgn-color-gray-900));
   --tas-good: var(--pgn-color-success-base, #15803d);
   --tas-info: var(--pgn-color-info-base, #00688d);
+  --tas-on-brand: var(--pgn-color-white);
+  --tas-on-medal: var(--pgn-color-black);
 
   min-block-size: 100%;
   background: var(--bg-body, transparent);
@@ -22,10 +25,14 @@
 // Lighter status colours on dark surfaces.
 [data-paragon-theme-variant="dark"] .tas-page,
 [data-theme="dark"] .tas-page {
-  --tas-danger: #ff8a93;
-  --tas-warning: #ffb866;
-  --tas-good: #5fd38d;
-  --tas-info: #6cc8ea;
+  --tas-brand-text: var(--pgn-color-primary-300);
+  --tas-danger: var(--pgn-color-danger-300);
+  --tas-warning: var(--pgn-color-warning-500);
+  --tas-good: var(--pgn-color-success-300);
+  --tas-info: var(--pgn-color-info-300);
+  // dark theme swaps the black/white tokens; this keeps text light on the brand colour
+  --tas-on-brand: var(--pgn-color-black);
+  --tas-on-medal: var(--pgn-color-white);
 }
 
 .tas-container {
@@ -78,7 +85,7 @@
   background:
     radial-gradient(60% 140% at 100% 0%, color-mix(in srgb, #fff 22%, transparent), transparent 60%),
     linear-gradient(120deg, color-mix(in srgb, var(--tas-brand) 60%, #05060f), var(--tas-brand));
-  color: #fff;
+  color: var(--tas-on-brand);
 
   [dir="rtl"] & {
     background:
@@ -89,7 +96,7 @@
   h1 {
     margin: 0 0 .35rem;
     font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.1rem);
-    color: #fff;
+    color: var(--tas-on-brand);
   }
 
   p {
@@ -99,7 +106,7 @@
   }
 
   .tas-ring__track { stroke: rgba(255, 255, 255, .22); }
-  .tas-ring__value { stroke: #fff; }
+  .tas-ring__value { stroke: var(--tas-on-brand); }
 }
 
 .tas-hero__figures {
@@ -210,7 +217,7 @@
     padding: .35rem .9rem;
     border-radius: var(--pgn-btn-border-radius-base, 999px);
     background: var(--tas-brand);
-    color: #fff;
+    color: var(--tas-on-brand);
     font-weight: 600;
 
     [dir="rtl"] & .pgn__icon { scale: -1 1; }
@@ -309,7 +316,7 @@
       padding: 0 .6rem;
       border-radius: 999px;
       background: var(--tas-soft);
-      color: var(--tas-brand);
+      color: var(--tas-brand-text);
       font-size: 1rem;
     }
   }
@@ -439,7 +446,7 @@
 
   &:hover &__go {
     background: var(--tas-brand);
-    color: #fff;
+    color: var(--tas-on-brand);
   }
 }
 
@@ -450,7 +457,7 @@
   padding: .05rem .6rem;
   border-radius: 999px;
   background: var(--tas-soft);
-  color: var(--tas-brand);
+  color: var(--tas-brand-text);
 
   &--plain {
     background: transparent;
@@ -571,12 +578,31 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  // Status chips: one full-width row each — icon + label left, count right (R3 / R7).
   .tas-chips {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tas-chip {
+    justify-content: flex-start;
+    gap: .5rem;
+    text-align: start;
+    min-height: 44px;
+
+    strong {
+      margin-inline-start: auto;
+    }
   }
 
   .tas-filters {
     grid-template-columns: minmax(0, 1fr);
+
+    .form-control,
+    .pgn__form-control,
+    select {
+      width: 100%;
+      max-width: 100%;
+    }
   }
 
   .tas-item,
@@ -593,7 +619,7 @@
   .tas-item__go,
   .tas-item__links {
     grid-column: 1 / -1;
-    justify-content: center;
+    justify-content: flex-start;
     justify-self: stretch;
   }
 }
