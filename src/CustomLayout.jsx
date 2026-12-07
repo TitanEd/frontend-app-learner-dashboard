@@ -3,7 +3,7 @@ import React, { useContext, useEffect, useState } from 'react';
 
 import { Spinner } from '@openedx/paragon';
 import {
-  Assignment, Calendar, EmojiEvents, Home, LmsBook, VideoCall,
+  Assignment, Calendar, EmojiEvents, Home, LmsBook, School, VideoCall,
 } from '@openedx/paragon/icons';
 import {
   Navigate, Outlet, Route, Routes, useLocation, useNavigate,
@@ -24,11 +24,14 @@ import AchievementsPage from './achievements/AchievementsPage';
 import AssessmentsPage from './assessments/AssessmentsPage';
 import CalendarPage from './calendar/CalendarPage';
 import MeetingsPage from './meetings/MeetingsPage';
+import MyProgramsPage from './programs/MyProgramsPage';
+import ProgramProgressPage from './programs/ProgramProgressPage';
 import messages from './customMessages';
 import customGetUserMenuItems from './utils/customGetUserMenuItems';
 import registerFontAwesomeIcons from './utils/RegisterFontAwesome';
 import HeaderExtras, { headerUser } from './customHeaderExtras';
 import { useSiteFeatures, withSiteFeatures } from './useSiteFeatures';
+import { useProgramTerminology } from './useProgramTerminology';
 
 // Custom UI styles load after the stock Verawood styles (as in the previous
 // version), so on equal specificity the custom rules win.
@@ -79,7 +82,9 @@ const CustomLayoutShell = () => {
   // Sidebar items are pages of this MFE (see CustomLayout routes below).
   // Entries with a `feature` are sold features a site may not have (useSiteFeatures.js).
   const siteFeatures = useSiteFeatures();
-  const sidebarItems = withSiteFeatures([
+  const programTerms = useProgramTerminology();
+  // Core learner pages always stay; sold features appear once /features says they are on.
+  const sidebarItems = [
     {
       label: intl.formatMessage(messages.sidebarDashboardTitle),
       path: '/',
@@ -90,31 +95,39 @@ const CustomLayoutShell = () => {
       path: '/my-courses',
       icon: <LmsBook />,
     },
-    {
-      label: intl.formatMessage(messages.sidebarMyAssessmentsTitle),
-      path: '/assessments',
-      feature: 'assessment_center',
-      icon: <Assignment />,
-    },
-    {
-      label: intl.formatMessage(messages.sidebarMyMeetingsTitle),
-      path: '/meetings',
-      feature: 'zoom_integration',
-      icon: <VideoCall />,
-    },
-    {
-      label: intl.formatMessage(messages.sidebarMyCalendarTitle),
-      path: '/calendar',
-      feature: 'calendar',
-      icon: <Calendar />,
-    },
-    {
-      label: intl.formatMessage(messages.sidebarMyAchievementsTitle),
-      path: '/achievements',
-      feature: 'gamification',
-      icon: <EmojiEvents />,
-    },
-  ], siteFeatures);
+    ...withSiteFeatures([
+      {
+        label: programTerms.my || intl.formatMessage(messages.sidebarMyProgramsTitle),
+        path: '/my-programs',
+        feature: 'program_management',
+        icon: <School />,
+      },
+      {
+        label: intl.formatMessage(messages.sidebarMyAssessmentsTitle),
+        path: '/assessments',
+        feature: 'assessment_center',
+        icon: <Assignment />,
+      },
+      {
+        label: intl.formatMessage(messages.sidebarMyMeetingsTitle),
+        path: '/meetings',
+        feature: 'zoom_integration',
+        icon: <VideoCall />,
+      },
+      {
+        label: intl.formatMessage(messages.sidebarMyCalendarTitle),
+        path: '/calendar',
+        feature: 'calendar',
+        icon: <Calendar />,
+      },
+      {
+        label: intl.formatMessage(messages.sidebarMyAchievementsTitle),
+        path: '/achievements',
+        feature: 'gamification',
+        icon: <EmojiEvents />,
+      },
+    ], siteFeatures),
+  ];
 
   useEffect(() => {
     document.documentElement.classList.add(CUSTOM_UI_CLASS);
@@ -180,6 +193,10 @@ const CustomLayoutShell = () => {
   };
 
   const handleNavigate = (path) => {
+    if (typeof path === 'string' && /^https?:\/\//i.test(path)) {
+      window.location.assign(path);
+      return;
+    }
     navigate(path);
   };
 
@@ -238,6 +255,8 @@ const CustomLayout = () => (
     <Route element={<CustomLayoutShell />}>
       <Route path="/" element={<PageWrap><CustomHomeDashboard /></PageWrap>} />
       <Route path="/my-courses" element={<PageWrap><CustomApp /></PageWrap>} />
+      <Route path="/my-programs" element={<PageWrap><MyProgramsPage /></PageWrap>} />
+      <Route path="/my-programs/:slug" element={<PageWrap><ProgramProgressPage /></PageWrap>} />
       <Route path="/assessments" element={<PageWrap><AssessmentsPage /></PageWrap>} />
       <Route path="/meetings" element={<PageWrap><MeetingsPage /></PageWrap>} />
       <Route path="/calendar" element={<PageWrap><CalendarPage audience="learner" /></PageWrap>} />

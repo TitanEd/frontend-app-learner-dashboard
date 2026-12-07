@@ -18,6 +18,11 @@ const messages = defineMessages({
     defaultMessage: 'My Courses',
     description: 'Title of the my courses sidebar item',
   },
+  sidebarMyProgramsTitle: {
+    id: 'sidebar.my-programs.title',
+    defaultMessage: 'My Programs',
+    description: 'Title of the my programs sidebar item',
+  },
   sidebarMyAssessmentsTitle: {
     id: 'sidebar.my-assessments.title',
     defaultMessage: 'My Assessments',
