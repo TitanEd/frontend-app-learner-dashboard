@@ -20,9 +20,10 @@ import CourseCardMenu from "../../containers/CourseCard/components/CourseCardMen
 import ActionButton from "../../containers/CourseCard/components/CourseCardActions/ActionButton";
 import messages from "../../customMessages";
 import bannerMessages from "../../containers/CourseCard/components/CourseCardBanners/messages";
+import emptyCourseImage from "../../assets/empty-course.svg";
 import usePrerequisites from "./usePrerequisites";
 
-const fallbackImage = "https://www.generationsforpeace.org/wp-content/uploads/2018/03/empty.jpg";
+const fallbackImage = emptyCourseImage;
 
 const CustomMyCourseWidget = ({ cardId }) => {
   const { formatMessage, formatDate, formatList } = useIntl();
@@ -95,7 +96,6 @@ const CustomMyCourseWidget = ({ cardId }) => {
     : {};
 
   const handleViewCertificateClick = () => {
-    // console.log('handleViewCertificateClick', certificate.certPreviewUrl);
     window.location.href = certificate.certPreviewUrl;
   };
 

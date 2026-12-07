@@ -6,6 +6,7 @@
 .mtg-page,
 .mtg-modal {
   --mtg-brand: var(--pgn-color-primary-base, #2b2399);
+  --mtg-brand-text: var(--pgn-color-primary-900);
   --mtg-surface: var(--pgn-color-bg-base, #fff);
   --mtg-soft: color-mix(in srgb, var(--mtg-brand) 9%, var(--mtg-surface));
   --mtg-line: var(--pgn-color-light-400, #e3e8f0);
@@ -13,7 +14,9 @@
   --mtg-muted: var(--pgn-color-text-muted, var(--pgn-color-gray-500, #64748b));
   --mtg-live: var(--pgn-color-danger-base, #c32d3a);
   --mtg-good: var(--pgn-color-success-base, #15803d);
-  --mtg-warning: #b45f06;
+  --mtg-warning: color-mix(in srgb, var(--pgn-color-warning-900) 55%, var(--pgn-color-gray-900));
+  --mtg-on-brand: var(--pgn-color-white);
+  --mtg-on-medal: var(--pgn-color-black);
 
   color: var(--mtg-text);
 }
@@ -39,9 +42,13 @@
 [data-theme="dark"] .mtg-page,
 [data-paragon-theme-variant="dark"] .mtg-modal,
 [data-theme="dark"] .mtg-modal {
-  --mtg-live: #ff8a93;
-  --mtg-good: #5fd38d;
-  --mtg-warning: #ffb866;
+  --mtg-brand-text: var(--pgn-color-primary-300);
+  --mtg-live: var(--pgn-color-danger-300);
+  --mtg-good: var(--pgn-color-success-300);
+  --mtg-warning: var(--pgn-color-warning-500);
+  // dark theme swaps the black/white tokens; this keeps text light on the brand colour
+  --mtg-on-brand: var(--pgn-color-black);
+  --mtg-on-medal: var(--pgn-color-white);
 }
 
 .mtg-container {
@@ -94,7 +101,7 @@
   background:
     radial-gradient(60% 140% at 100% 0%, color-mix(in srgb, #fff 22%, transparent), transparent 60%),
     linear-gradient(120deg, color-mix(in srgb, var(--mtg-brand) 60%, #05060f), var(--mtg-brand));
-  color: #fff;
+  color: var(--mtg-on-brand);
 
   [dir="rtl"] & {
     background:
@@ -105,7 +112,7 @@
   h1 {
     margin: 0 0 .35rem;
     font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.1rem);
-    color: #fff;
+    color: var(--mtg-on-brand);
   }
 
   p {
@@ -241,8 +248,10 @@
     padding: 0 .55rem;
     border-radius: 999px;
     background: var(--mtg-soft);
-    color: var(--tab);
+    color: var(--mtg-brand-text);
   }
+
+  &--live span.mtg-tab__count { color: var(--tab); }
 
   &:focus-visible {
     outline: 2px solid var(--tab);
@@ -304,7 +313,7 @@
       padding: 0 .6rem;
       border-radius: 999px;
       background: var(--mtg-soft);
-      color: var(--mtg-brand);
+      color: var(--mtg-brand-text);
       font-size: 1rem;
     }
   }
@@ -417,7 +426,7 @@
   padding: .05rem .6rem;
   border-radius: 999px;
   background: var(--mtg-soft);
-  color: var(--mtg-brand);
+  color: var(--mtg-brand-text);
   font-size: 1rem;
   font-weight: 600;
 
@@ -623,7 +632,19 @@
 
 @media (max-width: 575.98px) {
   .mtg-filters { grid-template-columns: minmax(0, 1fr); }
-  .mtg-tab { flex-basis: 100%; justify-content: space-between; }
+
+  // Status rows: icon + label left (gap .5rem), count at the right end (R3).
+  // space-between on three children had centred the label between icon and count.
+  .mtg-tab {
+    flex-basis: 100%;
+    justify-content: flex-start;
+    gap: .5rem;
+    text-align: start;
+
+    .mtg-tab__count {
+      margin-inline-start: auto;
+    }
+  }
 
   .mtg-item {
     grid-template-columns: minmax(0, 1fr);

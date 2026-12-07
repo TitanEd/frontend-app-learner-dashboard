@@ -3,7 +3,7 @@
  * TitanEd MFE fork: keep this file identical in all of them.
  *
  *  - headerUser(): the name and picture the header shows (full name and profile picture from
- *    the user-dropdown-menu API of control-hub).
+ *    the user-dropdown-menu API of control-hub), shortened to 20 characters + ….
  *  - <HeaderExtras />: the notification bell and the light / dark mode switch, placed next to
  *    the user menu, the styles that put the profile picture before the name, and the logo link
  *    to the site's home page (LMS).
@@ -25,6 +25,7 @@
  */
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import DOMPurify from 'dompurify';
 
 import { getConfig } from '@edx/frontend-platform';
 import { defineMessages, useIntl } from '@edx/frontend-platform/i18n';
@@ -162,7 +163,7 @@ const HEADER_EXTRAS_STYLE = `
   .header-container .usermenu-dropdown-mobile .dropdown-menu { right: 0; left: auto; }
   html[data-paragon-theme-variant="dark"] .header-container .usermenu-dropdown .dropdown-menu,
   html[data-paragon-theme-variant="dark"] .header-container .usermenu-dropdown-mobile .dropdown-menu {
-    background-color: #1f2937 !important; border-color: rgba(255, 255, 255, .16) !important; box-shadow: 0 8px 24px rgba(0, 0, 0, .5) !important;
+    background-color: var(--pgn-color-popover-bg) !important; border-color: rgba(255, 255, 255, .16) !important; box-shadow: 0 8px 24px rgba(0, 0, 0, .5) !important;
   }
 `;
 
@@ -223,7 +224,7 @@ const Announcements = () => {
           {item.title && <strong>{item.title} </strong>}
           {/* The message is cleaned of unsafe HTML by the LMS (alerts.views.announcement_payload). */}
           {/* eslint-disable-next-line react/no-danger */}
-          <span dangerouslySetInnerHTML={{ __html: item.message }} />
+          <span dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(item.message || '') }} />
         </div>
         {item.dismissible && (
           <button
@@ -304,9 +305,13 @@ export const currentThemeVariant = () => {
  * The user as the header shows it: full name (the username when no name is set) and the
  * profile picture. `menu` is the response of /titaned/api/v1/user-dropdown-menu/.
  */
+// The header shows at most this many characters of the name, then "…" (as the LMS header).
+const HEADER_NAME_MAX = 20;
+const shortName = (name) => (name && name.length > HEADER_NAME_MAX ? `${name.slice(0, HEADER_NAME_MAX).trimEnd()}…` : name);
+
 export const headerUser = (authenticatedUser, menu) => ({
   ...authenticatedUser,
-  username: menu?.full_name || menu?.username || authenticatedUser?.name || authenticatedUser?.username,
+  username: shortName(menu?.full_name || menu?.username || authenticatedUser?.name || authenticatedUser?.username),
   avatar: menu?.profile_image?.image_url_small || authenticatedUser?.avatar,
 });
 

@@ -47,9 +47,9 @@ body.tels-custom-learner-dashboard {
 // Top spacing comes from #dashboard-content page inset (1rem), not title margin.
 .course-list-title {
   font-size: 22px;
-  margin-top: 0 !important;
-  margin-left: 0 !important;
-  margin-right: 0 !important;
+  margin-top: 0;
+  margin-left: 0;
+  margin-right: 0;
 }
 
 .course-list-container {
@@ -59,7 +59,7 @@ body.tels-custom-learner-dashboard {
     height: auto;
     padding: .375rem 1rem;
     // Paragon small-button size, never below 1rem (minimum text size).
-    font-size: max(1rem, var(--pgn-typography-btn-font-size-sm)) !important;
+    font-size: max(1rem, var(--pgn-typography-btn-font-size-sm));
     border-radius: 6px;
     gap: 10px;
     opacity: 1;
@@ -86,18 +86,20 @@ body.tels-custom-learner-dashboard {
 
 
 #dashboard-container {
+  // QA-16: !important needed here (checked in the browser: without it a Paragon/library rule wins).
   padding:0px !important;
-  padding-top: 0px !important;
+  padding-top: 0px;
 }
 
 #dropdown-course-status,
 #dropdown-sort {
 // height: 33px;
-color: var(--primary) !important;
+color: var(--primary);
 padding: 12px 16px;
 border-radius: 8px;
 font-weight: 500;
 font-size: 1.125rem;
+// QA-16: !important needed here (checked in the browser: without it a Paragon/library rule wins).
 border: transparent !important;
 transition: all 0.2s ease-in-out;
 padding: 0.6rem 1rem;
@@ -120,7 +122,7 @@ margin-left: 6px;                    /* space between text and arrow */
 /* Active Dropdown (when open) */
 .dropdown.show > #dropdown-course-status,
 .dropdown.show > #dropdown-sort {
-background-color: var(--bg-body) !important;
+background-color: var(--bg-body);
 color: var(--primary);
 }
 
@@ -131,17 +133,37 @@ background-color: var(--pgn-color-primary-light) !important; /* existing hover c
 color: var(--primary);
 }
 
+/* Phones: restore outline border (desktop keeps transparent text-link look) */
+@media (max-width: 575.98px) {
+  #dropdown-course-status,
+  #dropdown-sort {
+    // QA-16: !important needed here (checked in the browser: without it a Paragon/library rule wins).
+    border: 1px solid var(--pgn-color-primary-base, var(--primary, #2B2399)) !important;
+  }
+
+  #dropdown-course-status:hover,
+  #dropdown-sort:hover,
+  .dropdown.show > #dropdown-course-status,
+  .dropdown.show > #dropdown-sort,
+  .dropdown.show > #dropdown-course-status:hover,
+  .dropdown.show > #dropdown-sort:hover {
+    border: 1px solid var(--pgn-color-primary-base, var(--primary, #2B2399)) !important;
+  }
+}
+
 
 
 // CustomMyCourse Css Code 
 .cardContainer {
+// QA-16: !important needed here (checked in the browser: without it a Paragon/library rule wins).
 border-radius: var(--pgn-size-border-radius-lg) !important;
 box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-width: 100%;
+width: 19rem;
+max-width: 100%;
 transition: transform 0.2s ease, box-shadow 0.2s ease;
 margin: 0; /* list grid controls horizontal spacing — don’t center/shrink in the cell */
 padding: var(--pgn-spacing-spacer-2-5, 0.75rem);
-border: solid 1px var(--border-color, var(--pgn-color-light-400)) !important;
+border: solid 1px var(--border-color, var(--pgn-color-light-400));
 
 &:hover {
   box-shadow: 0 4px 6px -2px rgba(0, 0, 0, 0.05),
@@ -149,7 +171,7 @@ border: solid 1px var(--border-color, var(--pgn-color-light-400)) !important;
 }
 
 .card-content-section {
-  padding: 0 6px !important;
+  padding: 0 6px;
   margin-bottom: 10px;
   /* Fills the card so the buttons sit at the bottom of every card in a row */
   flex: 1 1 auto;
@@ -215,6 +237,7 @@ line-clamp: 2;
 overflow: hidden;
 text-overflow: ellipsis;
 color: var(--primary);
+// QA-16: !important needed here (checked in the browser: without it a Paragon/library rule wins).
 margin-bottom: 4px !important;
 }
 
@@ -306,15 +329,16 @@ button {
 }
  
 .cardList-direction-alignment {
-  display: flex !important;
+  display: flex;
+  // QA-16: !important needed here (checked in the browser: without it a Paragon/library rule wins).
   flex-direction: row !important;
-  flex-wrap: wrap !important;
+  flex-wrap: wrap;
   gap: 0; /* optional spacing between cards */
 }
  
 .course-list-wrapper {
   display: flex;
-  flex-direction: column !important;
+  flex-direction: column;
   gap: 1rem;
 }
 /* Pagination at bottom-right */
@@ -324,9 +348,9 @@ button {
 }
 
 .cardList-direction-alignment {
-  display: flex !important;
-  flex-wrap: wrap !important;
-  justify-content: flex-start !important;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
   align-items: stretch; /* cards of one row share their height */
   margin: 0 -8px; /* compensate child margins */
 }
@@ -357,18 +381,25 @@ button {
    margin (.cardContainer rules above) are for the desktop flex row only. */
 @media (max-width: 900px) {
   .course-list-wrapper .cardList-direction-alignment {
+    // QA-16: !important needed here (checked in the browser: without it a Paragon/library rule wins).
     display: grid !important;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
     gap: 1rem;
+    // QA-16: !important needed here (checked in the browser: paired with the rule next to it; without it the layout changes).
     margin: 0 !important;
+    // QA-16: !important needed here (checked in the browser: paired with the rule next to it; without it the layout changes).
     padding: 0 !important;
   }
 
   .course-list-wrapper .cardList-direction-alignment > * {
+    // QA-16: !important needed here (checked in the browser: without it a Paragon/library rule wins).
     flex: none !important;
+    // QA-16: !important needed here (checked in the browser: paired with the rule next to it; without it the layout changes).
     width: auto !important;
+    // QA-16: !important needed here (checked in the browser: without it a Paragon/library rule wins).
     max-width: none !important;
     min-width: 0;
+    // QA-16: !important needed here (checked in the browser: without it a Paragon/library rule wins).
     margin: 0 !important;
   }
 
@@ -443,6 +474,20 @@ button {
     color: var(--primary);
     margin: 0; /* Remove margin to prevent container stretching */
     min-height: 2.4em; /* two lines, so the rows below line up across cards */
+}
+
+// Phones (R3): one-line titles left a tall empty band above the org line —
+// drop the two-line min-height and keep even .5rem title → org spacing.
+@media (max-width: 575.98px) {
+  .title-container {
+    gap: .5rem;
+  }
+
+  .card-title {
+    min-height: 0;
+    // QA-16: !important needed here (checked in the browser: without it a Paragon/library rule wins).
+    margin-bottom: 0 !important;
+  }
 }
 
 .dashboard-sidebar-no-display {
@@ -560,14 +605,14 @@ button {
 
   /* Remove negative margins on the card list that can cause horizontal overflow */
   .cardList-direction-alignment {
-    margin: 0 !important;
-    padding: 0 !important;
+    margin: 0;
+    padding: 0;
   }
 
   .cardList-direction-alignment > * {
-    margin: 0 0 12px 0 !important;
-    flex: 0 0 100% !important;
-    width: 100% !important;
+    margin: 0 0 12px 0;
+    flex: 0 0 100%;
+    width: 100%;
   }
 
   /* Ensure Continue Learning grid becomes single column */
@@ -579,14 +624,14 @@ button {
   /* Keep the dashboard content from allowing horizontal scroll due to child overflow */
   .dashboard-main-content,
   .overview-section {
-    overflow-x: hidden !important;
-    box-sizing: border-box !important;
+    overflow-x: hidden;
+    box-sizing: border-box;
   }
 
   .dashboard-main-content {
     // Keep token L/R pad (half gutter); do not zero or hardcode px.
-    padding-left: calc(var(--pgn-spacing-grid-gutter-width) * 0.5) !important;
-    padding-right: calc(var(--pgn-spacing-grid-gutter-width) * 0.5) !important;
+    padding-left: calc(var(--pgn-spacing-grid-gutter-width) * 0.5);
+    padding-right: calc(var(--pgn-spacing-grid-gutter-width) * 0.5);
   }
 
   .recommended-course-card {
@@ -603,8 +648,10 @@ button {
 /* Mobile-specific override to help card sections and buttons align */
 @media (max-width: 480px) {
   .pgn__card .pgn__card-section {
+    // QA-16: !important needed here (checked in the browser: without it a Paragon/library rule wins).
     padding: 0rem !important;
-    flex-grow: 1 !important;
+    flex-grow: 1;
+    // QA-16: !important needed here (checked in the browser: without it a Paragon/library rule wins).
     text-align: start !important;
   }
 }
@@ -908,10 +955,12 @@ button {
   .main-content,
   .pgn__modal-layer {
     .btn:not(.btn-icon) {
+      // QA-16: !important needed here (checked in the browser: paired with the rule next to it; without it the layout changes).
       border-radius: var(--pgn-size-btn-border-radius-base) !important;
     }
 
     .btn-sm:not(.btn-icon) {
+      // QA-16: !important needed here (checked in the browser: paired with the rule next to it; without it the layout changes).
       border-radius: var(--pgn-size-btn-border-radius-sm) !important;
     }
 
@@ -993,5 +1042,79 @@ button {
     font-weight: 600;
     color: var(--pgn-color-primary-base);
     text-decoration: underline;
+  }
+}
+
+/* ---------------------------------------------------------------- UI-111-learner-dashboard: customizable select
+ *
+ * Chrome/Edge 135+: the open option list uses brand colours. Firefox/Safari keep the
+ * native OS picker (cannot be styled). The closed control keeps its existing border,
+ * radius, padding, height and font — only appearance opts into base-select.
+ */
+@supports (appearance: base-select) {
+  .tels-custom-learner-dashboard select {
+    appearance: base-select;
+    font-style: normal;
+  }
+
+  .tels-custom-learner-dashboard select::picker(select) {
+    appearance: base-select;
+    border: 1px solid var(--pgn-color-border, var(--pgn-color-light-400));
+    border-radius: .5rem;
+    background: var(--pgn-color-bg-base);
+    padding: .25rem;
+    box-shadow: var(--pgn-elevation-box-shadow-down-2);
+    max-height: 50vh;
+  }
+
+  .tels-custom-learner-dashboard select option {
+    padding: .5rem .75rem;
+    border-radius: .375rem;
+    color: var(--pgn-color-text-base);
+    font-style: normal;
+  }
+
+  .tels-custom-learner-dashboard select option:hover,
+  .tels-custom-learner-dashboard select option:focus-visible {
+    background: var(--pgn-color-primary-100, var(--pgn-color-light-200));
+  }
+
+  .tels-custom-learner-dashboard select option:checked {
+    background: var(--pgn-color-primary-base);
+    color: var(--pgn-color-btn-text-primary, var(--pgn-color-white));
+    font-weight: 600;
+  }
+
+  .tels-custom-learner-dashboard select option::checkmark {
+    display: none;
+  }
+
+  /* Paragon/Bootstrap paint the chevron via background-image — hide the UA picker-icon. */
+  .tels-custom-learner-dashboard select.form-control::picker-icon,
+  .tels-custom-learner-dashboard select.custom-select::picker-icon,
+  .tels-custom-learner-dashboard select.pgn__form-control::picker-icon {
+    display: none;
+  }
+
+  /* Selects without a background-image chevron keep one base-select icon, tinted. */
+  .tels-custom-learner-dashboard select:not(.form-control):not(.custom-select):not(.pgn__form-control)::picker-icon {
+    color: var(--pgn-color-text-base);
+  }
+}
+
+/* UI-02-learner-dashboard: disabled buttons (My Courses "View as" Submit) were grey #ADADAD (Paragon $gray-300)
+ * with white text at opacity .65, about 2.2:1. Same fix as instructor-dashboard: the brand/Paragon disabled rule
+ * is !important in CSS layer 'paragon', so the override must sit in that layer. gray-700 on light-300 stays at
+ * least 4.5:1 in light and dark (the gray scale flips in dark mode). */
+@layer paragon {
+  .tels-custom-learner-dashboard .btn:disabled,
+  .tels-custom-learner-dashboard .btn.disabled,
+  .tels-custom-learner-dashboard .btn-primary:disabled,
+  .tels-custom-learner-dashboard .btn-primary.disabled {
+    background-color: var(--pgn-color-light-300) !important;
+    border-color: var(--pgn-color-light-400) !important;
+    color: var(--pgn-color-gray-700) !important;
+    opacity: 1 !important;
+    cursor: not-allowed;
   }
 }

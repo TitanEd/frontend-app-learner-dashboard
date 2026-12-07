@@ -4,6 +4,7 @@
 
 .tb-board {
   --tb-brand: var(--pgn-color-primary-base, #2b2399);
+  --tb-brand-text: var(--pgn-color-primary-900);
   --tb-surface: var(--pgn-color-bg-base, #fff);
   --tb-soft: color-mix(in srgb, var(--tb-brand) 10%, var(--tb-surface));
   --tb-line: var(--pgn-color-light-400, #e3e8f0);
@@ -15,10 +16,20 @@
   --tb-info: var(--pgn-color-info-base, #0284c7);
   --tb-radius: 16px;
   --tb-tone: var(--tb-brand);
+  --tb-on-brand: var(--pgn-color-white);
+  --tb-on-medal: var(--pgn-color-black);
 
   display: grid;
   gap: 1.25rem;
   color: var(--tb-text);
+}
+
+[data-paragon-theme-variant="dark"] .tb-board,
+[data-theme="dark"] .tb-board {
+  --tb-brand-text: var(--pgn-color-primary-300);
+  // dark theme swaps the black/white tokens; this keeps text light on the brand colour
+  --tb-on-brand: var(--pgn-color-black);
+  --tb-on-medal: var(--pgn-color-white);
 }
 
 .tb-tone-success { --tb-tone: var(--tb-good); }
@@ -53,11 +64,20 @@
 }
 
 // ---- metrics ----
+// Four tiles: never leave an orphan (R1/R3). Phones + tablet 2 columns;
+// desktop (≥992px) one row of four. Equal heights via stretch + .tb-slot.
 
 .tb-metrics {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
+  align-items: stretch;
+}
+
+@media (min-width: 992px) {
+  .tb-metrics {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 .tb-metric {
@@ -210,11 +230,11 @@
   padding: .1rem .6rem;
   border-radius: 999px;
   background: var(--tb-soft);
-  color: var(--tb-brand);
+  color: var(--tb-brand-text);
   font-weight: 600;
 
   &.is-good { background: color-mix(in srgb, var(--tb-good) 14%, var(--tb-surface)); color: var(--tb-good); }
-  &.is-warm { background: color-mix(in srgb, var(--tb-warm) 20%, var(--tb-surface)); color: color-mix(in srgb, var(--tb-warm) 60%, var(--tb-text)); }
+  &.is-warm { background: color-mix(in srgb, var(--tb-warm) 20%, var(--tb-surface)); color: color-mix(in srgb, var(--tb-warm) 35%, var(--tb-text)); }
 }
 
 .tb-rows,
@@ -524,9 +544,9 @@
     background: var(--tb-soft);
     font-weight: 700;
 
-    &--1 { background: #f5c542; color: #3b2f00; }
-    &--2 { background: #c9d1dc; color: #1f2937; }
-    &--3 { background: #e0a878; color: #3b1f00; }
+    &--1 { background: var(--pgn-color-warning-500); color: var(--tb-on-medal); }
+    &--2 { background: var(--pgn-color-light-500); color: var(--pgn-color-gray-900); }
+    &--3 { background: var(--pgn-color-primary-300); color: var(--tb-on-medal); }
   }
 
   &__name {
@@ -594,7 +614,7 @@
     aspect-ratio: 16 / 9;
     border-radius: 12px;
     overflow: hidden;
-    background: #000;
+    background: var(--tb-on-medal);
 
     iframe {
       position: absolute;
@@ -893,8 +913,14 @@
 }
 
 .tb-board--editing .tb-metrics {
-  // Room for the tools under each tile.
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  // Room for the tools under each tile; keep 2-col on tablet, 4 on desktop.
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (min-width: 992px) {
+  .tb-board--editing .tb-metrics {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 .tb-slot.is-editing {
@@ -935,13 +961,16 @@
   opacity: .45;
 }
 
-@media (max-width: 767.98px) {
+// Phones: title then full-width Customize (R6/R7). Tablet+ shares the title row.
+@media (max-width: 575.98px) {
   .tb-bar-top__actions {
     inline-size: 100%;
 
-    .btn { flex: 1 1 auto; }
+    .btn { flex: 1 1 auto; inline-size: 100%; }
   }
+}
 
+@media (max-width: 767.98px) {
   .tb-slot.is-editing .tb-metric {
     flex-direction: row;
     align-items: center;
@@ -949,6 +978,69 @@
 
   .tb-board--editing .tb-metrics {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+// Title left + Customize right on one row from tablet up (R1/R3/R7).
+// .dashboard-header is a sibling of .tb-board in BoardHome; display: contents
+// lets the bar sit on the same grid row as the h1 (no absolute layout).
+@media (min-width: 576px) {
+  .dashboard-main-content:has(> .dashboard-header + .tb-board:not(.tb-board--editing)) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 1rem;
+    row-gap: 1.25rem;
+    align-items: center;
+
+    > *:not(.dashboard-header):not(.tb-board) {
+      grid-column: 1 / -1;
+    }
+
+    > .dashboard-header {
+      grid-column: 1;
+      grid-row: 1;
+      margin-bottom: 0;
+      align-self: center;
+      min-inline-size: 0;
+    }
+
+    > .tb-board:not(.tb-board--editing) {
+      display: contents;
+    }
+
+    .tb-bar-top {
+      grid-column: 2;
+      grid-row: 1;
+      align-self: center;
+      flex-wrap: nowrap;
+      justify-content: flex-end;
+      gap: .5rem;
+      min-inline-size: 0;
+
+      &__hint {
+        // Idle hint is omitted in JSX; when present (hidden count / save OK),
+        // take a full row under the title + Customize line.
+        flex: 1 1 100%;
+        order: 2;
+        text-align: end;
+      }
+
+      &__actions {
+        margin-inline-start: 0;
+        order: 1;
+      }
+    }
+
+    .tb-bar-top:has(> .tb-bar-top__hint) {
+      flex-wrap: wrap;
+    }
+
+    .tb-metrics,
+    .tb-widgets,
+    .tb-notice,
+    .tb-empty {
+      grid-column: 1 / -1;
+    }
   }
 }
 

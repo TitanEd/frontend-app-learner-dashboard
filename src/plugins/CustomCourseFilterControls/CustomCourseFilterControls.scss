@@ -1,3 +1,25 @@
+#course-filter-controls {
+  display: flex;
+  gap: var(--pgn-spacing-spacer-2, .625rem);
+  align-items: center;
+}
+
+.course-filter-dropdown {
+  display: inline-block;
+}
+
+.course-filter-menu {
+  &--status {
+    min-width: 320px;
+    padding: 10px;
+  }
+
+  &--sort {
+    min-width: 260px;
+    padding: 10px;
+  }
+}
+
 // Keep filter buttons row inline on desktop
 .filter-buttons-row {
   display: flex;
@@ -16,26 +38,26 @@
     .custom-masquerade-bar {
       // Form should keep everything inline on desktop - no wrapping
       &__form {
-        flex-wrap: nowrap !important;
-        display: flex !important;
-        flex-direction: row !important;
-        align-items: center !important;
+        flex-wrap: nowrap;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
       }
       
       // Label should not take full width on desktop
       &__label {
-        flex-basis: auto !important;
-        width: auto !important;
+        flex-basis: auto;
+        width: auto;
         flex-shrink: 0;
       }
       
       // Input-button row should stay inline with gap between input and button
       &__input-button-row {
-        flex-wrap: nowrap !important;
-        display: flex !important;
-        flex-direction: row !important;
-        align-items: center !important;
-        gap: 8px !important;
+        flex-wrap: nowrap;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
         flex-shrink: 0;
       }
     }
@@ -46,7 +68,7 @@
 @media (max-width: 768px) {
   #course-filter-controls {
     flex-direction: column;
-    align-items: stretch !important; // the component sets align-items inline
+    align-items: stretch; // the component sets align-items inline
     width: 100%;
     min-width: 0;
 
@@ -68,12 +90,12 @@
       // Form layout: row but wrap to create label on top, input+button on bottom
       // Override CustomMasqueradeBar mobile styles
       &__form {
-        display: flex !important;
-        flex-direction: row !important;
-        flex-wrap: wrap !important;
-        align-items: center !important;
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
         gap: 10px;
-        width: 100% !important;
+        width: 100%;
       }
       
       // Label takes full width (forces new line)
@@ -86,11 +108,11 @@
       
       // Container for input and button to keep them together
       &__input-button-row {
-        display: flex !important;
-        flex-direction: row !important;
-        align-items: center !important;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
         gap: 10px;
-        flex-wrap: nowrap !important;
+        flex-wrap: nowrap;
         flex: 1 1 100%;
         width: 100%;
         min-width: 0;
@@ -100,12 +122,12 @@
       // button leaves, so the row never runs off a phone screen.
       // Override CustomMasqueradeBar mobile styles
       &__input-wrapper {
-        flex: 1 1 auto !important;
-        width: auto !important;
-        min-width: 0 !important;
-        max-width: none !important;
-        margin: 0 !important;
-        align-self: center !important;
+        flex: 1 1 auto;
+        width: auto;
+        min-width: 0;
+        max-width: none;
+        margin: 0;
+        align-self: center;
       }
       
       // Submit button next to input - keep aligned even in pending state
@@ -171,6 +193,56 @@
         margin: 0 !important;
         margin-left: 0 !important;
       }
+    }
+  }
+}
+
+// Phones (R1 / R7): Course Status + Sort as full-width outline toggles,
+// stacked with .5rem gap, same L/R edges as View-as row and course cards.
+@media (max-width: 575.98px) {
+  #course-filter-controls {
+    .filter-buttons-row {
+      flex-direction: column;
+      flex-wrap: nowrap;
+      align-items: stretch;
+      gap: .5rem;
+      width: 100%;
+    }
+
+    .course-filter-dropdown {
+      display: block;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .course-filter-dropdown > .dropdown-toggle,
+    #dropdown-course-status,
+    #dropdown-sort {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      max-width: 100%;
+      min-height: 44px;
+      text-align: start;
+      border: 1px solid var(--pgn-color-primary-base, var(--primary, #2B2399));
+      border-radius: 8px;
+      background-color: var(--pgn-color-bg-base, var(--bg-body, #fff));
+      color: var(--pgn-color-primary-base, var(--primary, #2B2399));
+    }
+
+    .course-filter-dropdown > .dropdown-toggle::after,
+    #dropdown-course-status.dropdown-toggle::after,
+    #dropdown-sort.dropdown-toggle::after {
+      margin-inline-start: auto;
+      margin-inline-end: 0;
+    }
+
+    .course-filter-menu--status,
+    .course-filter-menu--sort {
+      min-width: 0;
+      width: 100%;
+      max-width: calc(100vw - 2rem);
     }
   }
 }
