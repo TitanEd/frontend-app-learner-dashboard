@@ -17,13 +17,15 @@ import {
 } from '@edx/frontend-platform';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { PluginSlot } from '@openedx/frontend-plugin-framework';
 import ContextProviders from 'data/context';
 import { configuration } from './config';
 
 import messages from './i18n';
 
-// Custom TitanEd shell (sidebar + My Courses / My Programs / …). Mounted
-// directly so /my-programs is never swallowed by a stock catch-all route.
+// Custom TitanEd shell (sidebar + My Courses / My Programs / …). It is the default content of
+// app_layout_plugin_slot (no stock catch-all route that would swallow /my-programs); the slot must
+// stay, because the env configs fill it and the TELS Copilot is placed in it.
 import CustomLayout from './CustomLayout';
 
 const queryClient = new QueryClient({
@@ -42,7 +44,9 @@ subscribe(APP_READY, () => {
       <AppProvider>
         <ContextProviders>
           <QueryClientProvider client={queryClient}>
-            <CustomLayout />
+            <PluginSlot id="app_layout_plugin_slot">
+              <CustomLayout />
+            </PluginSlot>
           </QueryClientProvider>
         </ContextProviders>
       </AppProvider>

@@ -158,7 +158,7 @@ color: var(--primary);
 // QA-16: !important needed here (checked in the browser: without it a Paragon/library rule wins).
 border-radius: var(--pgn-size-border-radius-lg) !important;
 box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-width: 19rem;
+width: 100%;
 max-width: 100%;
 transition: transform 0.2s ease, box-shadow 0.2s ease;
 margin: 0; /* list grid controls horizontal spacing — don’t center/shrink in the cell */
@@ -347,62 +347,34 @@ button {
   justify-content: flex-end;
 }
 
+/* Course and program card lists (My Courses, My Programs): one grid whose columns follow the list's own width, not
+   the window's, so a panel docked beside the page (the Copilot) gives fewer, readable cards instead of squeezed ones.
+   Cards are at least 15rem wide, at most five to a row, and fill their column. The !important beat the older
+   per-width rules further down and in custom-layout.scss (flex shares, column direction, child margins). */
 .cardList-direction-alignment {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-start;
+  --tels-card-gap: 1rem;
+
+  display: grid !important;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(100%, max(15rem, (100% - 4 * var(--tels-card-gap)) / 5)), 1fr)
+  );
+  gap: var(--tels-card-gap);
   align-items: stretch; /* cards of one row share their height */
-  margin: 0 -8px; /* compensate child margins */
+  margin: 0 !important;
+  padding: 0 !important;
 }
 
-/* 🖥️ Default: 5 cards per row */
 .cardList-direction-alignment > * {
-  margin: 8px;
-  flex: 0 0 calc(20% - 16px); /* 5 per row */
+  flex: none !important;
+  width: auto !important;
+  max-width: none !important;
+  min-width: 0;
+  margin: 0 !important;
   box-sizing: border-box;
 }
 
-/* 💻 When screen width ≤1505px → 4 cards per row */
-@media (max-width: 1600px) {
-  .cardList-direction-alignment > * {
-    flex: 0 0 calc(25% - 16px); /* 4 per row */
-  }
-}
-
-/* Laptop: when width ≤ 1200px → 3 cards per row */
-@media (max-width: 1200px) {
-  .cardList-direction-alignment > * {
-    flex: 0 0 calc(33.333% - 16px); /* 3 per row */
-  }
-}
-
-/* 📱 When screen width ≤900px → a grid of as many columns as fit cards of at
-   least 16rem: two on tablets, one on phones. The card's own max-width and
-   margin (.cardContainer rules above) are for the desktop flex row only. */
 @media (max-width: 900px) {
-  .course-list-wrapper .cardList-direction-alignment {
-    // QA-16: !important needed here (checked in the browser: without it a Paragon/library rule wins).
-    display: grid !important;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
-    gap: 1rem;
-    // QA-16: !important needed here (checked in the browser: paired with the rule next to it; without it the layout changes).
-    margin: 0 !important;
-    // QA-16: !important needed here (checked in the browser: paired with the rule next to it; without it the layout changes).
-    padding: 0 !important;
-  }
-
-  .course-list-wrapper .cardList-direction-alignment > * {
-    // QA-16: !important needed here (checked in the browser: without it a Paragon/library rule wins).
-    flex: none !important;
-    // QA-16: !important needed here (checked in the browser: paired with the rule next to it; without it the layout changes).
-    width: auto !important;
-    // QA-16: !important needed here (checked in the browser: without it a Paragon/library rule wins).
-    max-width: none !important;
-    min-width: 0;
-    // QA-16: !important needed here (checked in the browser: without it a Paragon/library rule wins).
-    margin: 0 !important;
-  }
-
   .cardContainer-buttons .btn,
   .cardContainer-buttons button {
     flex: 1 1 0;
