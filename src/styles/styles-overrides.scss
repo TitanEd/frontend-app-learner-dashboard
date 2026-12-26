@@ -328,13 +328,6 @@ button {
   }
 }
  
-.cardList-direction-alignment {
-  display: flex;
-  // QA-16: !important needed here (checked in the browser: without it a Paragon/library rule wins).
-  flex-direction: row !important;
-  flex-wrap: wrap;
-  gap: 0; /* optional spacing between cards */
-}
  
 .course-list-wrapper {
   display: flex;
@@ -349,28 +342,28 @@ button {
 
 /* Course and program card lists (My Courses, My Programs): one grid whose columns follow the list's own width, not
    the window's, so a panel docked beside the page (the Copilot) gives fewer, readable cards instead of squeezed ones.
-   Cards are at least 15rem wide, at most five to a row, and fill their column. The !important beat the older
-   per-width rules further down and in custom-layout.scss (flex shares, column direction, child margins). */
+   Cards are at least 15rem wide, at most five to a row, and fill their column. This is the only layout rule for
+   the list and its cards (no flex or per-width rules elsewhere), so it needs no !important. */
 .cardList-direction-alignment {
   --tels-card-gap: 1rem;
 
-  display: grid !important;
+  display: grid;
   grid-template-columns: repeat(
     auto-fill,
     minmax(min(100%, max(15rem, (100% - 4 * var(--tels-card-gap)) / 5)), 1fr)
   );
   gap: var(--tels-card-gap);
   align-items: stretch; /* cards of one row share their height */
-  margin: 0 !important;
-  padding: 0 !important;
+  margin: 0;
+  padding: 0;
 }
 
 .cardList-direction-alignment > * {
-  flex: none !important;
-  width: auto !important;
-  max-width: none !important;
+  flex: none;
+  width: auto;
+  max-width: none;
   min-width: 0;
-  margin: 0 !important;
+  margin: 0;
   box-sizing: border-box;
 }
 
@@ -575,17 +568,7 @@ button {
     max-width: 100% !important;
   }
 
-  /* Remove negative margins on the card list that can cause horizontal overflow */
-  .cardList-direction-alignment {
-    margin: 0;
-    padding: 0;
-  }
-
-  .cardList-direction-alignment > * {
-    margin: 0 0 12px 0;
-    flex: 0 0 100%;
-    width: 100%;
-  }
+  /* The card list grid (above) already goes to one column on narrow screens. */
 
   /* Ensure Continue Learning grid becomes single column */
   .continue-learning-grid {

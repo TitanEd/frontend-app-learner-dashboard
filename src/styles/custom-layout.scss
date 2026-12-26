@@ -598,9 +598,7 @@ $tels-custom-header-height: 6.25rem; // 100px
 }
 
 .cardList-direction-alignment {
-  display: flex;
-  flex-direction: column;
-  flex-grow: 1;
+  flex-grow: 1; // layout: the grid in styles-overrides.scss
 }
 
 // Stock App.scss makes #root a 100vh flex column; the custom layout manages
